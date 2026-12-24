@@ -105,6 +105,18 @@ btn.onclick = () => { loud = !loud; if (loud && !ac) start(); ac?.resume?.(); bt
 // ---------- the hoop is also a way to travel ----------
 const jump = e => { const r = road.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (S.length - 1.35), i = Math.min(S.length - 2, Math.round(k)); scrollTo({ top: topOf(secs[i]) + (i ? secs[i].offsetHeight * .14 : 0), behavior: 'auto' }); }; road.addEventListener('click', jump);
 $('#last .btn').addEventListener('focus', e => { if (e.target.matches(':focus-visible')) scrollTo({ top: topOf(secs[S.length - 1]) + 2, behavior: 'auto' }); });
+// ---------- one swipe, one turn of the wheel, one tap or one key moves one scene, and the film never rests between two ----------
+{
+  const END = S.length - 2, rest = i => topOf(secs[i]) + (i ? secs[i].offsetHeight * .14 : 0), raw = () => { const g = goal(); return Math.min(g, END + .9999); }; let home = 0, held = false, tm, mine = 0;
+  const put = i => { home = i; mine = performance.now(); scrollTo({ top: rest(i), behavior: 'instant' }); }, inStory = () => scrollY <= rest(END) + 4;
+  const settle = () => { if (held || document.hidden) return; if (!inStory()) { home = END; const f = (scrollY - topOf(secs[END])) / secs[END].offsetHeight, w = topOf($('#work')) + innerHeight * .3; if (way < 0 && f < .8) put(END); else if (way > 0 && scrollY < w - 4) scrollTo({ top: w, behavior: still ? 'instant' : 'smooth' }); return; } const d = raw() - home - (home ? .14 : 0), n = Math.abs(d) < .1 ? 0 : Math.sign(d) * Math.max(1, Math.floor(Math.abs(d) + .25)), i = Math.max(0, Math.min(END, home + n)); if (Math.abs(rest(i) - scrollY) > 2) put(i); else home = i; };
+  const later = () => { clearTimeout(tm); tm = setTimeout(settle, 130); }; let way = 0, y0 = scrollY; addEventListener('scroll', () => { if (scrollY !== y0) way = scrollY > y0 ? 1 : -1; y0 = scrollY; if (scrollY > 30) $('#hint').classList.add('gone'); if (performance.now() - mine > 60) later(); }, { passive: true });
+  addEventListener('touchstart', () => { held = true; clearTimeout(tm); }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { held = false; later(); }, { passive: true });
+  const step = v => { if (!inStory()) return false; if (v > 0 && home >= END) { scrollTo({ top: topOf($('#work')) + innerHeight * .3, behavior: still ? 'instant' : 'smooth' }); return true; } if (v < 0 && !home) return false; put(home + v); return true; };
+  story.addEventListener('click', e => { if (!e.target.closest('a,button') && !String(getSelection())) step(e.clientX < innerWidth * .28 ? -1 : 1); });
+  addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.key === ' ' && e.target.closest?.('a,button,[role=button],summary')) return; const v = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key]; if (v && step(v)) e.preventDefault(); });
+  window.settle = () => home; setTimeout(() => { home = Math.min(END, Math.round(raw())); later(); }, 700);
+}
 const measure = () => { roadW = road.clientWidth; }; measure();
 
 // ---------- turning the phone keeps the reader at the same line ----------
@@ -118,7 +130,7 @@ const measure = () => { roadW = road.clientWidth; }; measure();
 // ---------- the plant he could not draw in 8th standard draws itself as you read ----------
 if (!still) {
   const box = $('#words'), beats = [...box.querySelectorAll('.beat')], lines = [...box.querySelectorAll('#plant path[data-b]')].map(e => [e, +e.dataset.b, +e.dataset.l, -1]), labs = [...box.querySelectorAll('.lab')], end = $('#still'), pl = $('#plant'), N = beats.length; let at = -1, run = false, then = 0, stir = 0;
-  const want = () => { const r = box.getBoundingClientRect(), h = $('#stage').offsetHeight; return Math.max(0, -r.top / (h * .78)); }, near = () => { const r = box.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+  const want = () => { const r = box.getBoundingClientRect(), h = $('#stage').offsetHeight; return Math.max(0, -r.top / (h * .46)); }, near = () => { const r = box.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
   const calm = w => { if (w >= 11.90) return w < (11.90 + 12.62) / 2 ? 11.90 : Math.max(w, 12.62); const k = Math.floor(w), f = w - k; return k < N - 1 && f > .83 ? (f < .93 ? k + .83 : k + 1.13) : k && k < N && f < .13 ? k + .13 : w; }; // never rest where one line has gone and the next has not come
   const show = b => {
     for (const l of lines) { const v = Math.max(0, Math.min(1, (b - l[1]) / l[2])); if (v !== l[3]) { l[3] = v; l[0].style.strokeDashoffset = 1.02 * (1 - v); l[0].style.visibility = v ? 'visible' : 'hidden'; } }
@@ -126,8 +138,20 @@ if (!still) {
     beats.forEach((e, k) => { const o = (k ? sm(k - .04, k + .12, b) : 1) * (1 - sm(k === N - 1 ? 11.95 : k + .84, k === N - 1 ? 12.15 : k + .96, b)); e.style.opacity = o.toFixed(3); e.style.transform = `translateY(${((k ? 1 - sm(k - .04, k + .2, b) : 0) * 16).toFixed(1)}px)`; });
     const z = sm(12.2, 12.6, b); end.style.opacity = z; end.style.transform = `translateY(${((1 - z) * 14).toFixed(1)}px)`;
   };
-  const go = now => { if (!near() || document.hidden) { if (chalk) chalk.gain.setTargetAtTime(0, ac.currentTime, .05); run = false; return; } const d = Math.min(.05, (now - then) / 1000), idle = now - stir > 180, w = idle ? calm(want()) : want(), was = at; then = now; at = at < 0 || Math.abs(w - at) > 2.5 ? w : at + (w - at) * Math.min(1, d * 6); show(at); beat = at; if (loud && chalk) { const v = Math.abs(at - was) / Math.max(d, .004), f = at % 1; chalk.gain.setTargetAtTime(f < .9 && (at < 7.7 || at > 10 && at < 11.2) ? Math.min(.014, v * .01) : 0, ac.currentTime, .04); listen(); } if (idle && Math.abs(w - at) < .001) { if (chalk) chalk.gain.setTargetAtTime(0, ac.currentTime, .05); run = false; return; } requestAnimationFrame(go); };
+  const go = now => { if (!near() || document.hidden) { if (chalk) chalk.gain.setTargetAtTime(0, ac.currentTime, .05); run = false; return; } const d = Math.min(.05, (now - then) / 1000), idle = now - stir > 180, w = idle ? calm(want()) : want(), was = at; then = now; at = at < 0 || Math.abs(w - at) > 2.5 ? w : at + Math.max(-2.4 * d, Math.min(1.7 * d, (w - at) * Math.min(1, d * 6))); show(at); beat = at; if (loud && chalk) { const v = Math.abs(at - was) / Math.max(d, .004), f = at % 1; chalk.gain.setTargetAtTime(f < .9 && (at < 7.7 || at > 10 && at < 11.2) ? Math.min(.014, v * .01) : 0, ac.currentTime, .04); listen(); } if (idle && Math.abs(w - at) < .001) { if (chalk) chalk.gain.setTargetAtTime(0, ac.currentTime, .05); run = false; return; } requestAnimationFrame(go); };
   const kick = () => { stir = performance.now(); if (!run && near()) { run = true; then = performance.now(); requestAnimationFrame(go); } }; addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); document.addEventListener('visibilitychange', kick); show(0); kick();
+}
+
+// ---------- the message turns one line at a time as well ----------
+if (!still) {
+  const box = $('#words'), R = [.35, 1.55, 2.55, 3.55, 4.55, 5.55, 6.55, 7.55, 8.55, 9.55, 11.4, 13.1], unit = () => $('#stage').offsetHeight * .46, y = k => topOf(box) + R[k] * unit(), inside = () => { const r = box.getBoundingClientRect(); return r.top <= 1 && r.bottom > innerHeight * 1.02; }; let home = -1, held = false, tm, mine = 0, way = 0, y0 = scrollY;
+  const near = () => { const b = (scrollY - topOf(box)) / unit(); let k = 0; R.forEach((v, i) => { if (Math.abs(v - b) < Math.abs(R[k] - b)) k = i; }); return k; }, put = k => { home = k; mine = performance.now(); scrollTo({ top: y(k), behavior: 'instant' }); };
+  const settle = () => { if (held || document.hidden) return; if (!inside()) { home = -1; return; } if (home < 0) return put(way < 0 ? near() : Math.min(near(), 1) && 0); const d = (scrollY - y(home)) / unit(); if (Math.abs(d) < .12) return Math.abs(d) > .01 ? put(home) : 0; if (d > 0 && home === R.length - 1) return scrollTo({ top: topOf($('#board')) - 10, behavior: 'smooth' }); if (d < 0 && !home) return; put(Math.max(0, Math.min(R.length - 1, home + Math.sign(d) * Math.max(1, Math.floor(Math.abs(d) / 3.4))))); };
+  const later = () => { clearTimeout(tm); tm = setTimeout(settle, 130); }; addEventListener('scroll', () => { if (scrollY !== y0) way = scrollY > y0 ? 1 : -1; y0 = scrollY; if (performance.now() - mine > 60) later(); }, { passive: true });
+  addEventListener('touchstart', () => { held = true; clearTimeout(tm); }, { passive: true }); for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { held = false; later(); }, { passive: true });
+  const step = v => { if (!inside()) return false; const k = (home < 0 ? near() : home) + v; if (k < 0) return false; if (k >= R.length) { scrollTo({ top: topOf($('#board')) - 10, behavior: 'smooth' }); return true; } put(k); return true; };
+  $('#stage').style.cursor = 'pointer'; $('#stage').addEventListener('click', e => { if (!String(getSelection())) step(e.clientX < innerWidth * .28 ? -1 : 1); });
+  addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; const v = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key]; if (v && step(v)) e.preventDefault(); });
 }
 
 // ---------- software demos light up as they arrive ----------

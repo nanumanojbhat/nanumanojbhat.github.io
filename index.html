@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#0d100d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23314a2c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="js/film.js?v=4c853a2b">
+<link rel="modulepreload" href="js/film.js?v=d5f04f76">
 <link rel="preload" href="img/1field_p.jpg" as="image" media="(max-aspect-ratio:9999/10000)" fetchpriority="high">
 <link rel="preload" href="img/1field_p_d.jpg" as="image" media="(max-aspect-ratio:9999/10000)">
 <link rel="preload" href="img/1field_w.jpg" as="image" media="(min-aspect-ratio:1/1)" fetchpriority="high">
@@ -34,7 +34,7 @@ html{-webkit-text-size-adjust:100%;background:#0d100d;-webkit-tap-highlight-colo
 body{color:#fff;font:400 18px/1.45 "Anek Latin","Anek Kannada",system-ui,sans-serif;overflow-x:clip}ol,ul{list-style:none}
 :focus-visible{outline:3px solid #ffc940;outline-offset:3px}
 #film{object-fit:cover;position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block;background:#0d100d center/cover no-repeat}main{position:relative}
-.shot{height:220vh;height:220lvh;position:relative}#last .shot{height:150vh;height:150lvh}
+.shot{height:100vh;height:100lvh;position:relative}#story .shot:last-child{height:150vh;height:150lvh}@media(min-aspect-ratio:1/1){#story .shot:not(:last-child){height:62vh}}html:not(.nojs) #story{cursor:pointer}html:not(.nojs) #story .say{position:fixed;left:0;right:0}#last .shot{height:150vh;height:150lvh}
 .say{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(74px + var(--st)) 22px calc(64px + var(--sb));opacity:var(--o,0);pointer-events:none}
 .say>*{transform:translateY(calc(var(--y,0)*1px))}.say a{pointer-events:auto}.say.hid a:not(:focus){pointer-events:none}
 .say::before{content:"";position:absolute;inset:36% 0 0;background:linear-gradient(transparent,rgba(8,10,8,.45) 45%,rgba(8,10,8,.86));z-index:-1}
@@ -57,7 +57,7 @@ p{margin-top:12px;max-width:31em;text-wrap:pretty;font-size:clamp(18px,1rem + .4
 #top{transition:opacity .3s,visibility .3s}#top.off{opacity:0;visibility:hidden}.say:not(.ink)::after{content:"";position:absolute;inset:0 0 auto;height:96px;background:linear-gradient(rgba(8,10,8,.72),transparent);z-index:-1}.say p:not(.when){text-wrap:balance}
 #road:not(.dark)::after{content:"";position:absolute;inset:-36px -22px calc(-8px - var(--sb));background:linear-gradient(transparent,rgba(8,10,8,.6));z-index:-1;pointer-events:none}#kind{position:fixed;z-index:6;left:max(22px,var(--sl));top:calc(24px + var(--st));margin:0;font-size:16px;line-height:1.2;font-weight:560;text-shadow:0 0 6px rgba(0,0,0,.55);transition:opacity .3s}#kind.dark{color:#15191a;text-shadow:none}#kind.off{opacity:0}
 #road{position:fixed;z-index:6;left:max(22px,var(--sl));right:max(22px,var(--sr));bottom:calc(8px + var(--sb));height:44px;transition:opacity .4s;touch-action:pan-y;cursor:pointer}#road.off{opacity:0;pointer-events:none}#road::before{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.6)}
-#hoop{position:absolute;left:0;bottom:1px;width:150px;height:74px;margin-left:-62px;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}#road.dark::before{background:rgba(20,24,24,.6);box-shadow:0 0 0 1px rgba(255,255,255,.55)}#road.dark #hoop{filter:drop-shadow(0 0 .8px #15191a) drop-shadow(0 0 .8px #15191a) drop-shadow(0 0 .6px #15191a)}@media(min-width:900px){#hoop{width:216px;height:106.560px;margin-left:-89.280px;bottom:-2.500px}}
+#hoop{position:absolute;left:0;bottom:1px;width:150px;height:74px;margin-left:-62px;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}#hint{position:absolute;right:0;bottom:17px;font-size:15px;line-height:1;font-weight:560;color:#fff;text-shadow:0 0 5px rgba(0,0,0,.8);transition:opacity .5s;pointer-events:none}#hint.gone{opacity:0}#road.dark::before{background:rgba(20,24,24,.6);box-shadow:0 0 0 1px rgba(255,255,255,.55)}#road.dark #hoop{filter:drop-shadow(0 0 .8px #15191a) drop-shadow(0 0 .8px #15191a) drop-shadow(0 0 .6px #15191a)}@media(min-width:900px){#hoop{width:216px;height:106.560px;margin-left:-89.280px;bottom:-2.500px}}
 @media(max-aspect-ratio:1/1){.pink h2{font-size:8.8vw!important;white-space:nowrap}}
 @media(max-aspect-ratio:1/1) and (max-height:760px){.open .when{margin-bottom:0}.open>p:last-child{margin-top:4px}}
 @media(max-aspect-ratio:1/1) and (max-height:600px){.say{padding-top:calc(56px + var(--st))}.say .when{margin-bottom:2px}.say p:not(.when){margin-top:5px;line-height:1.32}}
@@ -74,7 +74,7 @@ p{margin-top:12px;max-width:31em;text-wrap:pretty;font-size:clamp(18px,1rem + .4
 <body>
 <canvas id="film" role="img" aria-label="Realistic scenes that move with your scroll, from a rice field in Malenadu to an office in Bengaluru"></canvas>
 <p id="kind"></p><div id="top"><a id="cvlink" href="#cv">CV</a><button id="sound">Sound</button></div>
-<div id="road" aria-hidden="true"><canvas id="hoop"></canvas></div>
+<div id="road" aria-hidden="true"><canvas id="hoop"></canvas><span id="hint">Tap or scroll</span></div>
 <main>
 <div id="story">
 <section class="shot"><div class="say open"><p class="when">Near Banavasi, Sirsi taluk</p><h1 id="name">Manoj Bhat</h1><p>Officer (HR) at IFFCO, Bengaluru. I also build software with AI and write fiction in Kannada. This is how I got here.</p></div></section>
@@ -172,7 +172,7 @@ p{margin-top:12px;max-width:31em;text-wrap:pretty;font-size:clamp(18px,1rem + .4
 <h3>About this page</h3><p class="pics">The photographs of me are real. The other scenes are recreated with AI, and each one says so in the corner. The sounds are field recordings from free libraries, except the drone, and the tune was composed for this page. Visits are counted by a free outside service, with no cookies. This is my personal page and does not speak for IFFCO.</p></section>
 
 <style>
-#words{position:relative;background:#07080c;height:calc(11*78vh + 330vh);height:calc(11*78svh + 330svh)}#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#words{position:relative;background:#07080c;height:calc(11*46vh + 212vh);height:calc(11*46svh + 212svh)}#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 #plant{position:absolute;left:50%;top:calc(3vh + var(--st));top:calc(3svh + var(--st));height:57vh;height:min(57svh,121vw);transform:translateX(-50%);overflow:visible}#plant path{fill:none;stroke:#f3f1ea;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.2;stroke-dashoffset:0}#plant #red{fill:#d5342a;stroke:none;stroke-dasharray:none;opacity:var(--r,1)}#plant .bud{opacity:calc(1 - var(--r,1))}#plant .lead{stroke:#ffc940}
 #plant text{fill:#fff;font:640 25px "Anek Kannada","Anek Latin",sans-serif}#plant .big{font-size:38px;font-weight:720}#plant .en{font-weight:480;font-size:19px;fill:#c9ccd4}
 .beat{position:absolute;left:22px;right:22px;bottom:calc(5vh + var(--sb));bottom:calc(5svh + var(--sb));height:31vh;height:31svh;margin:0;max-width:none;display:flex;align-items:center;font-size:clamp(27px,7.9vw,44px);font-weight:640;font-stretch:92%;line-height:1.16;letter-spacing:-.01em;text-wrap:balance}
@@ -192,7 +192,7 @@ p{margin-top:12px;max-width:31em;text-wrap:pretty;font-size:clamp(18px,1rem + .4
 </div>
 <footer id="foot"><p id="seen"></p><p id="clock"></p></footer>
 </main>
-<script type="module" src="js/film.js?v=4c853a2b" onerror="document.documentElement.classList.add('nojs')"></script>
+<script type="module" src="js/film.js?v=d5f04f76" onerror="document.documentElement.classList.add('nojs')"></script>
 <script type="module" src="js/cv.js?v=b18fc45f"></script>
 <script type="module" src="js/walker.js?v=b122b2ca"></script>
 </body>
