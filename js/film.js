@@ -16,6 +16,7 @@ const S = [
   { n: '9drone', p: [.57, .5], mist: .3, ink: 'p', snd: { drone: .7, birds: .5 }, m: [.8, .6, .6] },
   { n: '10files', f: [0, 0, .6, 0], snd: { pen: 1, pane: .4 }, m: [0, .8, .45] },
   { n: '11suit', p: [.5, .6], w: [.66, .4], white: 1, real: 1, snd: { room: .4 }, m: [.6, .9, .8] },
+  { n: '12writer', p: [.5, .55], w: [.6, .5], f: [0, 0, .5, 0], snd: { rain: .6, night: .4, pen: .45 }, m: [1, .2, .35] },
   { n: '12night', snd: { keys: 1, pane: .5 }, m: [0, .8, .45], hold: 1 },
   { n: '13now', p: [.5, .55], w: [.5, .55], mist: .5, white: 1, real: 1, snd: { birds: .8, trees: .7 }, m: [1, .9, .9], hold: 1 }].map(s => ({ ...D, ...s }));
 document.documentElement.classList.remove('nojs'); const $ = s => document.querySelector(s); let cv = $('#film'), gl = cv.getContext('webgl', { antialias: false, alpha: false }); const secs = [...document.querySelectorAll('.shot')], says = secs.map(s => s.firstElementChild), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
