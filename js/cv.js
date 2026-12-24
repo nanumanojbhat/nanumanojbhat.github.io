@@ -9,7 +9,7 @@ chips.forEach(c => { c.onclick = () => { pick = pick === c ? null : c; filter();
 
 // ---------- map ----------
 const map = $('#map'), shots = $$('.shot'); new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { map.classList.add('on'); o.disconnect(); } }), { threshold: .3 }).observe(map);
-map.querySelectorAll('button').forEach(b => { const g = map.querySelector(`g[data-i="${b.dataset.i}"]`), hot = v => () => g.classList.toggle('hot', v); b.onpointerenter = b.onfocus = hot(true); b.onpointerleave = b.onblur = hot(false); b.onclick = () => { const s = shots[+b.dataset.s]; scrollTo(0, s.getBoundingClientRect().top + scrollY + (+b.dataset.s ? s.offsetHeight * .14 : 0)); }; });
+map.querySelectorAll('button').forEach(b => { const g = map.querySelector(`g[data-i="${b.dataset.i}"]`), hot = v => () => g.classList.toggle('hot', v); b.onpointerenter = b.onfocus = hot(true); b.onpointerleave = b.onblur = hot(false); b.onclick = () => { window.stepTo?.(+b.dataset.s); }; });
 
 // ---------- share ----------
 const URL_ = 'https://nanumanojbhat.github.io/', share = $('#share');
