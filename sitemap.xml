@@ -1,2 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://nanumanojbhat.github.io/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<url><loc>https://nanumanojbhat.github.io/</loc><lastmod>2026-12-24</lastmod><image:image><image:loc>https://nanumanojbhat.github.io/img/11suit_w.jpg</image:loc></image:image><image:image><image:loc>https://nanumanojbhat.github.io/img/13now_w.jpg</image:loc></image:image><image:image><image:loc>https://nanumanojbhat.github.io/img/7podium_w.jpg</image:loc></image:image><image:image><image:loc>https://nanumanojbhat.github.io/img/share.jpg</image:loc></image:image></url>
+<url><loc>https://nanumanojbhat.github.io/files/Manoj-Bhat-CV.pdf</loc><lastmod>2026-12-24</lastmod></url>
+</urlset>
