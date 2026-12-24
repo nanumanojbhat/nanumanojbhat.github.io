@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nanumanojbhat.github.io/sitemap.xml
