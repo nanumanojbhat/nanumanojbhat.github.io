@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#0d100d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23314a2c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="js/film.js?v=00646a8e">
+<link rel="modulepreload" href="js/film.js?v=4c853a2b">
 <link rel="preload" href="img/1field_p.jpg" as="image" media="(max-aspect-ratio:9999/10000)" fetchpriority="high">
 <link rel="preload" href="img/1field_p_d.jpg" as="image" media="(max-aspect-ratio:9999/10000)">
 <link rel="preload" href="img/1field_w.jpg" as="image" media="(min-aspect-ratio:1/1)" fetchpriority="high">
@@ -57,7 +57,7 @@ p{margin-top:12px;max-width:31em;text-wrap:pretty;font-size:clamp(18px,1rem + .4
 #top{transition:opacity .3s,visibility .3s}#top.off{opacity:0;visibility:hidden}.say:not(.ink)::after{content:"";position:absolute;inset:0 0 auto;height:96px;background:linear-gradient(rgba(8,10,8,.72),transparent);z-index:-1}.say p:not(.when){text-wrap:balance}
 #road:not(.dark)::after{content:"";position:absolute;inset:-36px -22px calc(-8px - var(--sb));background:linear-gradient(transparent,rgba(8,10,8,.6));z-index:-1;pointer-events:none}#kind{position:fixed;z-index:6;left:max(22px,var(--sl));top:calc(24px + var(--st));margin:0;font-size:16px;line-height:1.2;font-weight:560;text-shadow:0 0 6px rgba(0,0,0,.55);transition:opacity .3s}#kind.dark{color:#15191a;text-shadow:none}#kind.off{opacity:0}
 #road{position:fixed;z-index:6;left:max(22px,var(--sl));right:max(22px,var(--sr));bottom:calc(8px + var(--sb));height:44px;transition:opacity .4s;touch-action:pan-y;cursor:pointer}#road.off{opacity:0;pointer-events:none}#road::before{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.6)}
-#hoop{position:absolute;left:0;bottom:10px;width:26px;height:26px;margin-left:-13px;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}#road.dark::before{background:rgba(20,24,24,.6);box-shadow:0 0 0 1px rgba(255,255,255,.55)}#road.dark #hoop{filter:invert(1) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
+#hoop{position:absolute;left:0;bottom:1px;width:150px;height:74px;margin-left:-62px;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}#road.dark::before{background:rgba(20,24,24,.6);box-shadow:0 0 0 1px rgba(255,255,255,.55)}#road.dark #hoop{filter:drop-shadow(0 0 .8px #15191a) drop-shadow(0 0 .8px #15191a) drop-shadow(0 0 .6px #15191a)}@media(min-width:900px){#hoop{width:216px;height:106.560px;margin-left:-89.280px;bottom:-2.500px}}
 @media(max-aspect-ratio:1/1){.pink h2{font-size:8.8vw!important;white-space:nowrap}}
 @media(max-aspect-ratio:1/1) and (max-height:760px){.open .when{margin-bottom:0}.open>p:last-child{margin-top:4px}}
 @media(max-aspect-ratio:1/1) and (max-height:600px){.say{padding-top:calc(56px + var(--st))}.say .when{margin-bottom:2px}.say p:not(.when){margin-top:5px;line-height:1.32}}
@@ -68,13 +68,13 @@ p{margin-top:12px;max-width:31em;text-wrap:pretty;font-size:clamp(18px,1rem + .4
 @media(min-aspect-ratio:1/1) and (min-height:481px){.up{justify-content:flex-start;padding-top:max(9vh,64px)}.down{padding-top:calc(70px + 10vh)}}
 @media(max-aspect-ratio:1/1){.lift h2{font-size:7.5vw!important;white-space:nowrap}}
 .gl .open .when{margin-bottom:0}.gl .open>p:last-child{margin-top:4px}
-#road.dark{mix-blend-mode:difference}#road.dark::before{background:#bbb;box-shadow:none}#road.dark #hoop{filter:none}
+
 </style>
 </head>
 <body>
 <canvas id="film" role="img" aria-label="Realistic scenes that move with your scroll, from a rice field in Malenadu to an office in Bengaluru"></canvas>
 <p id="kind"></p><div id="top"><a id="cvlink" href="#cv">CV</a><button id="sound">Sound</button></div>
-<div id="road" aria-hidden="true"><svg id="hoop" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M13 3.500v4" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg></div>
+<div id="road" aria-hidden="true"><canvas id="hoop"></canvas></div>
 <main>
 <div id="story">
 <section class="shot"><div class="say open"><p class="when">Near Banavasi, Sirsi taluk</p><h1 id="name">Manoj Bhat</h1><p>Officer (HR) at IFFCO, Bengaluru. I also build software with AI and write fiction in Kannada. This is how I got here.</p></div></section>
@@ -192,7 +192,8 @@ p{margin-top:12px;max-width:31em;text-wrap:pretty;font-size:clamp(18px,1rem + .4
 </div>
 <footer id="foot"><p id="seen"></p><p id="clock"></p></footer>
 </main>
-<script type="module" src="js/film.js?v=00646a8e" onerror="document.documentElement.classList.add('nojs')"></script>
-<script type="module" src="js/cv.js?v=e3756ab9"></script>
+<script type="module" src="js/film.js?v=4c853a2b" onerror="document.documentElement.classList.add('nojs')"></script>
+<script type="module" src="js/cv.js?v=b18fc45f"></script>
+<script type="module" src="js/walker.js?v=b122b2ca"></script>
 </body>
 </html>
