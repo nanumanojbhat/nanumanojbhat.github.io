@@ -3,21 +3,21 @@
 // water: first water line on tall / wide pictures (2 = none). petals: 1 yellow, 2 pink. mist: drifting haze. white: bright page.
 const D = { p: [.5, .5], w: [.6, .5], f: [0, 0, 0, 0], sun: [.8, -.1], water: [2, 2], petals: 0, mist: 0, white: 0, real: 0, snd: {} };
 const S = [
-  { n: '1field', p: [.48, .6], w: [.6, .6], f: [.28, 0, 0, 0], water: [.835, .84], mist: .35, snd: { rain: .5, birds: .5 } },
-  { n: '0real', p: [.56, .05], w: [.53, .4], real: 1, snd: { birds: 1 } },
-  { n: '2school', p: [.5, .55], w: [.65, .55], snd: { rain: .8 } },
-  { n: '3plant', p: [.62, .5], snd: { birds: .7 } },
-  { n: '4hostel', f: [0, 0, .6, 0], snd: { crickets: 1 } },
-  { n: '5college', p: [.44, .05], w: [.42, .4], real: 1, snd: { birds: 1 } },
-  { n: '5coast', snd: { water: 1, wind: .5 } },
-  { n: '6camp', f: [0, 0, .4, 0], snd: { rain: 1, wind: .4 } },
-  { n: '7podium', p: [.55, .4], w: [.43, .4], real: 1, snd: { hum: .5 } },
-  { n: '8factory', snd: { hum: 1 } },
-  { n: '9drone', p: [.57, .5], mist: .3, ink: 'p', snd: { drone: 1, birds: .5 } },
-  { n: '10files', f: [0, 0, .6, 0], snd: { rain: .5, hum: .25 } },
-  { n: '11suit', p: [.5, .6], w: [.66, .4], white: 1, real: 1, snd: { hum: .15 } },
-  { n: '12night', snd: { rain: .6, hum: .2 }, hold: 1 },
-  { n: '13now', p: [.5, .55], w: [.5, .55], mist: .5, white: 1, real: 1, snd: { birds: 1, wind: .5 }, hold: 1 }].map(s => ({ ...D, ...s }));
+  { n: '1field', p: [.48, .6], w: [.6, .6], f: [.28, 0, 0, 0], water: [.835, .84], mist: .35, snd: { rain: .55, birds: .55 }, m: [1, 0, 0] },
+  { n: '0real', p: [.56, .05], w: [.53, .4], real: 1, snd: { birds: .9 }, m: [.8, .3, 0] },
+  { n: '2school', p: [.5, .55], w: [.65, .55], snd: { roof: .8 }, m: [.45, .6, 0] },
+  { n: '3plant', p: [.62, .5], snd: { birds: .35, room: .5 }, m: [0, .65, 0] },
+  { n: '4hostel', f: [0, 0, .6, 0], snd: { night: 1 }, m: [0, .6, .35] },
+  { n: '5college', p: [.44, .05], w: [.42, .4], real: 1, snd: { birds: .7 }, m: [.45, .8, .3] },
+  { n: '5coast', snd: { waves: 1 }, m: [.6, .25, .5] },
+  { n: '6camp', f: [0, 0, .4, 0], snd: { roof: 1 }, m: [0, .3, .9] },
+  { n: '7podium', p: [.55, .4], w: [.43, .4], real: 1, snd: { room: .8 }, m: [0, .85, .5] },
+  { n: '8factory', snd: { works: .8 }, m: [0, .9, .5] },
+  { n: '9drone', p: [.57, .5], mist: .3, ink: 'p', snd: { drone: .7, birds: .5 }, m: [.8, .6, .6] },
+  { n: '10files', f: [0, 0, .6, 0], snd: { pen: 1, pane: .4 }, m: [0, .8, .45] },
+  { n: '11suit', p: [.5, .6], w: [.66, .4], white: 1, real: 1, snd: { room: .4 }, m: [.6, .9, .8] },
+  { n: '12night', snd: { keys: 1, pane: .5 }, m: [0, .8, .45], hold: 1 },
+  { n: '13now', p: [.5, .55], w: [.5, .55], mist: .5, white: 1, real: 1, snd: { birds: .8, trees: .7 }, m: [1, .9, .9], hold: 1 }].map(s => ({ ...D, ...s }));
 document.documentElement.classList.remove('nojs'); const $ = s => document.querySelector(s); let cv = $('#film'), gl = cv.getContext('webgl', { antialias: false, alpha: false }); const secs = [...document.querySelectorAll('.shot')], says = secs.map(s => s.firstElementChild), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt = () => innerWidth / innerHeight < 1 ? 'p' : 'w'; let F = fmt();
 const fs = (`precision highp float;varying vec2 v;uniform sampler2D A,B,a,b,N;uniform vec4 ca,cb,fa,fb,ga,gb;uniform vec2 za,zb,sa,sb,ptr,res;uniform float t,time,name;
@@ -73,23 +73,29 @@ const draw = () => {
 };
 // if a phone struggles, draw fewer pixels instead of dropping frames
 let Q = 1, slow = 0, fontsOk = false; const covered = () => { const w = $('#work').getBoundingClientRect(), l = $('#fade').getBoundingClientRect(); return w.top < -innerHeight * .35 && l.top > innerHeight; };
-const park = () => { quiet(); [road, kind, $('#top')].forEach(e => e.classList.add('off')); if (gl) need(S.length - 1); };
+const park = () => { if (loud) listen(); [road, kind, $('#top')].forEach(e => e.classList.add('off')); if (gl) need(S.length - 1); };
 const loop = now => { if (document.hidden) { on = false; return; } if (covered()) { on = false; park(); return; } if (now - moved > 4000 && now - last < 30) { requestAnimationFrame(loop); return; } const raw = (now - last) / 1000, d = Math.min(.05, raw); last = now; clock += d; slow = slow * .95 + Math.min(raw, .1) * .05; if (slow > .042 && Q > .55 && clock > 2) { Q -= .12; slow = .016; } const g = goal(); if (g >= S.length - 1 && pos < S.length - 1) pos = S.length - 1; pos += (g - pos) * (Math.abs(g - pos) > 1.5 ? 1 : Math.min(1, d * 7)); px += (mx - px) * Math.min(1, d * 3); py += (my - py) * Math.min(1, d * 3); draw(); requestAnimationFrame(loop); };
 let moved = 0; const wake = () => { if (document.hidden) return; moved = performance.now(); if (!on && covered()) return park(); if (still) { pos = goal(); draw(); return; } if (!on && !document.hidden) { on = true; last = performance.now(); slow = .016; requestAnimationFrame(loop); } };
 
-// ---------- sound, made in the browser, only when asked for ----------
-let ac, bus = {}, master; const btn = $('#sound'); let loud = false;
-const noise = () => { const b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
-const start = () => {
-  ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination); const nb = noise(), ch = n => { const g = ac.createGain(); g.gain.value = 0; g.connect(master); return bus[n] = g; }, flt = (type, f, q, to, gain = 1) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ac.createGain(); g.gain.value = gain; b.connect(g).connect(to); return [b, g]; }, src = to => { const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; s.connect(to); s.start(0, Math.random() * 3); }, lfo = (f, amt, p) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = amt; o.connect(g).connect(p); o.start(); }, osc = (type, f, to, gain) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.value = gain; o.connect(g).connect(to); o.start(); return [o, g]; };
-  { const r = ch('rain'); src(flt('highpass', 1800, .3, r, .1)[0]); src(flt('bandpass', 620, .5, r, .13)[0]); } { const w = ch('wind'), [b] = flt('bandpass', 380, 1.2, w, .3); src(b); lfo(.13, 170, b.frequency); } { const w = ch('water'), [b, g] = flt('lowpass', 520, .6, w, .22); src(b); lfo(.21, .12, g.gain); } { const h = ch('hum'); src(flt('lowpass', 210, .7, h, .4)[0]); osc('sine', 98, h, .03); }
-  { const d = ch('drone'), f = flt('lowpass', 1300, .7, d, .06)[0]; for (const q of [176, 181, 187, 193]) { const [o] = osc('sawtooth', q, f, .3); lfo(.3 + q / 900, 3, o.frequency); } } { const c = ch('crickets'), g = ac.createGain(); g.gain.value = 0; g.connect(c); osc('sine', 4300, g, .028); osc('sine', 4520, g, .018); lfo(17, .5, g.gain); lfo(.9, .4, g.gain); }
-  { const s = ch('street'); src(flt('lowpass', 260, .5, s, .5)[0]); const [f, g] = flt('bandpass', 900, .8, s, .1); src(f); lfo(.35, .06, g.gain); lfo(.11, 300, f.frequency); } const b = ch('birds'); const sing = () => { if (!loud || document.hidden) return setTimeout(sing, 1500); const t = ac.currentTime + .05, base = 2300 + Math.random() * 1700, n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(), s = t + i * (.13 + Math.random() * .07); o.frequency.setValueAtTime(base, s); o.frequency.exponentialRampToValueAtTime(base * (1.15 + Math.random() * .4), s + .06); o.frequency.exponentialRampToValueAtTime(base * .9, s + .12); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.035, s + .02); g.gain.linearRampToValueAtTime(0, s + .12); o.connect(g).connect(b); o.start(s); o.stop(s + .14); } setTimeout(sing, 900 + Math.random() * 3400); }; sing();
+// ---------- sound: field recordings and one small tune in Mohana that grows up with him. Loaded only when asked for ----------
+const LEN = { flute: 64, piano: 64, cello: 64, rain: 20, roof: 20, pane: 18, birds: 30, night: 22, waves: 26, trees: 22, works: 20, room: 18, keys: 9.2, pen: 13, drone: 20 }, TUNE = ['flute', 'piano', 'cello'];
+const btn = $('#sound'); let ac, master, loud = false, napping, beat = 0, chalk; const V = {};
+const voice = async n => { // each file carries a little of its own end and start around the loop, so the join is never heard
+  if (V[n]) return V[n]; const v = V[n] = { g: ac.createGain(), to: 0, seen: performance.now() }; v.g.gain.value = 0; v.g.connect(master);
+  try { const raw = await (await fetch(`snd/${n}.mp3`)).arrayBuffer(), buf = await new Promise((y, z) => ac.decodeAudioData(raw, y, z)); if (V[n] !== v) return; const q = v.s = ac.createBufferSource(); q.buffer = buf; q.loop = true; q.loopStart = .15; q.loopEnd = .15 + LEN[n]; q.connect(v.g); v.ready = true; if (!TUNE.includes(n)) { q.start(0, .15 + Math.random() * (LEN[n] - 1)); v.g.gain.setTargetAtTime(v.to, ac.currentTime, .5); } else if (TUNE.every(k => V[k]?.ready)) { const t = ac.currentTime + .1; TUNE.forEach(k => { V[k].s.start(t, .15); V[k].g.gain.setTargetAtTime(V[k].to, t, .9); }); } } catch (e) { setTimeout(() => { if (V[n] === v) delete V[n]; }, 6000); }
 };
-const mixSound = (i, t) => { if (!ac || !loud) return; clearTimeout(napping); if (ac.state !== 'running') ac.resume(); const a = S[i].snd, b = t ? S[i + 1].snd : {}; for (const k in bus) bus[k].gain.setTargetAtTime((a[k] || 0) * (1 - t) + (b[k] || 0) * t, ac.currentTime, .25); master.gain.setTargetAtTime(loud ? .9 : 0, ac.currentTime, .3); };
-let napping; const quiet = now => { if (!ac) return; master.gain.setTargetAtTime(0, ac.currentTime, now ? .05 : .6); clearTimeout(napping); napping = setTimeout(() => ac.suspend(), now ? 400 : 3000); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(1); else if (loud && (still || !gl)) mixSound(Math.min(S.length - 1, Math.floor(pos)), 0); });
-btn.onclick = () => { loud = !loud; if (loud && !ac) start(); ac?.resume?.(); btn.textContent = loud ? 'Sound off' : 'Sound'; btn.setAttribute('aria-pressed', loud); if (!loud) quiet(1); else if (!on) mixSound(Math.min(S.length - 1, Math.floor(pos)), 0); };
+const start = () => {
+  ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0; const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; c.attack.value = .01; c.release.value = .3; master.connect(c).connect(ac.destination); TUNE.forEach(voice);
+  const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0, k = 1; i < d.length; i++) { if (!(i % 90)) k = .35 + Math.random() * .65; d[i] = (Math.random() * 2 - 1) * k; } const q = ac.createBufferSource(), f = ac.createBiquadFilter(); q.buffer = b; q.loop = true; f.type = 'bandpass'; f.frequency.value = 3400; f.Q.value = .8; chalk = ac.createGain(); chalk.gain.value = 0; q.connect(f).connect(chalk).connect(master); q.start();
+};
+const hear = (mix, tc) => { for (const n in mix) if (mix[n] > .01) voice(n); const now = performance.now(); for (const n in V) { const v = V[n], to = mix[n] || 0; if (to > .01) v.seen = now; else if (!TUNE.includes(n) && v.ready && now - v.seen > 20000) { try { v.s.stop(); } catch (e) {} v.g.disconnect(); delete V[n]; continue; } if (Math.abs(to - v.to) < .004) continue; v.to = to; if (v.ready) v.g.gain.setTargetAtTime(to * (TUNE.includes(n) ? .8 : 1), ac.currentTime, tc); } master.gain.setTargetAtTime(loud ? 1.25 : 0, ac.currentTime, .35); };
+const inside = e => { const r = $(e).getBoundingClientRect(); return r.top < innerHeight * .55 && r.bottom > innerHeight * .45; };
+const zone = () => { if (inside('#words')) { const b = beat, up = sm(10, 11, b); return { piano: .35 + .5 * sm(2, 8, b), cello: .85 * sm(4, 9, b), flute: up, birds: .6 * up }; } if (inside('#experience')) return { piano: .5, cello: .2 }; if (inside('#work')) return { keys: .35, piano: .6, cello: .3 }; };
+const mixSound = (i, t) => { if (!ac || !loud) return; clearTimeout(napping); if (ac.state !== 'running') ac.resume(); const z = zone(); if (z) return hear(z, .7); const m = {}, add = (s, k) => { for (const n in s.snd) m[n] = (m[n] || 0) + s.snd[n] * k; TUNE.forEach((n, q) => { m[n] = (m[n] || 0) + (s.m?.[q] || 0) * k; }); }; add(S[i], 1 - t); if (t) add(S[i + 1], t); hear(m, .4); };
+const quiet = now => { if (!ac) return; master.gain.setTargetAtTime(0, ac.currentTime, now ? .05 : .5); clearTimeout(napping); napping = setTimeout(() => ac.suspend(), now ? 400 : 3000); };
+const listen = () => mixSound(Math.min(S.length - 1, Math.floor(pos)), 0); let heard = 0; addEventListener('scroll', () => { const n = performance.now(); if (loud && !on && n - heard > 120) { heard = n; listen(); } }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(1); else if (loud) listen(); });
+btn.onclick = () => { loud = !loud; if (loud && !ac) start(); ac?.resume?.(); btn.textContent = loud ? 'Sound off' : 'Sound'; btn.setAttribute('aria-pressed', loud); loud ? listen() : quiet(1); };
 
 // ---------- the hoop is also a way to travel ----------
 const jump = e => { const r = road.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (S.length - 1.35), i = Math.min(S.length - 2, Math.round(k)); scrollTo({ top: topOf(secs[i]) + (i ? secs[i].offsetHeight * .14 : 0), behavior: 'auto' }); }; road.addEventListener('click', jump);
@@ -115,7 +121,7 @@ if (!still) {
     beats.forEach((e, k) => { const o = (k ? sm(k - .04, k + .12, b) : 1) * (1 - sm(k === N - 1 ? 11.95 : k + .84, k === N - 1 ? 12.15 : k + .96, b)); e.style.opacity = o.toFixed(3); e.style.transform = `translateY(${((k ? 1 - sm(k - .04, k + .2, b) : 0) * 16).toFixed(1)}px)`; });
     const z = sm(12.2, 12.6, b); end.style.opacity = z; end.style.transform = `translateY(${((1 - z) * 14).toFixed(1)}px)`;
   };
-  const go = now => { if (!near() || document.hidden) { run = false; return; } const d = Math.min(.05, (now - then) / 1000), idle = now - stir > 180, w = idle ? calm(want()) : want(); then = now; at = at < 0 || Math.abs(w - at) > 2.5 ? w : at + (w - at) * Math.min(1, d * 6); show(at); if (idle && Math.abs(w - at) < .001) { run = false; return; } requestAnimationFrame(go); };
+  const go = now => { if (!near() || document.hidden) { run = false; return; } const d = Math.min(.05, (now - then) / 1000), idle = now - stir > 180, w = idle ? calm(want()) : want(), was = at; then = now; at = at < 0 || Math.abs(w - at) > 2.5 ? w : at + (w - at) * Math.min(1, d * 6); show(at); if (loud && chalk) { beat = at; const v = Math.abs(at - was) / Math.max(d, .004), f = at % 1; chalk.gain.setTargetAtTime(f < .9 && (at < 7.7 || at > 10 && at < 11.2) ? Math.min(.05, v * .035) : 0, ac.currentTime, .04); listen(); } if (idle && Math.abs(w - at) < .001) { if (chalk) chalk.gain.setTargetAtTime(0, ac.currentTime, .05); run = false; return; } requestAnimationFrame(go); };
   const kick = () => { stir = performance.now(); if (!run && near()) { run = true; then = performance.now(); requestAnimationFrame(go); } }; addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); document.addEventListener('visibilitychange', kick); show(0); kick();
 }
 
